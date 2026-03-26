@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll System - Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* ===== GLOBAL ===== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* ===== LOGIN PAGE ===== */
+        #loginPage {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-header h2 {
+            color: #333;
+            font-weight: 600;
+        }
+        .login-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        #loginPage .form-control {
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            width: 100%;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* ===== DASHBOARD PAGE ===== */
+        #dashboardPage {
+            display: none;
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: #343a40 !important;
+        }
+        .navbar-brand {
+            color: #fff !important;
+            font-weight: bold;
+        }
+        .navbar-dark .navbar-nav .nav-link {
+            color: rgba(255,255,255,0.85);
+            padding: 0.75rem 1rem;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .navbar-dark .navbar-nav .nav-link:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+        }
+        .navbar-dark .navbar-nav .nav-link.active {
+            color: white;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+        }
+        .navbar-dark .navbar-nav .nav-link i {
+            width: 18px;
+            text-align: center;
+        }
+
+        /* Dropdown menus */
+        .dropdown-menu-dark {
+            background: #2d3748;
+            border: 1px solid #4a5568;
+            border-radius: 8px;
+            padding: 8px;
+            margin-top: 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .dropdown-menu-dark .dropdown-item {
+            color: #e2e8f0;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .dropdown-menu-dark .dropdown-item:hover {
+            background: #4a5568;
+            color: white;
+        }
+        .dropdown-menu-dark .dropdown-item i {
+            width: 18px;
+            text-align: center;
+        }
+        .dropdown-menu-dark .dropdown-divider {
+            border-color: #4a5568;
+            margin: 8px 0;
+        }
+        .dropdown-menu-dark .dropdown-header {
+            color: #a0aec0;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 15px;
+        }
+        .badge {
+            font-size: 10px;
+            padding: 4px 6px;
+        }
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Dropdown animation */
+        .dropdown-menu {
+            animation: slideDown 0.2s ease;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Brand pulse */
+        .brand-icon {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%   { transform: scale(1); }
+            50%  { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Cards */
+        .card {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Table */
+        .table {
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #343a40;
+            color: #fff;
+            padding: 20px 0;
+            margin-top: 50px;
+        }
+
+        @media print {
+            .navbar, .footer, .btn { display: none !important; }
+        }
+
+        /* Mobile responsive nav */
+        @media (max-width: 991.98px) {
+            .navbar-dark .navbar-nav .nav-link { padding: 0.5rem 1rem; }
+            .dropdown-menu-dark { background: transparent; border: none; padding-left: 20px; }
+            .dropdown-menu-dark .dropdown-item { color: rgba(255,255,255,0.85); }
+            .dropdown-menu-dark .dropdown-item:hover { background: rgba(255,255,255,0.1); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div id="loginPage">
+    <div class="login-card">
+        <div class="login-header">
+            <i class="fas fa-calculator fa-3x mb-3" style="color:#667eea;"></i>
+            <h2>Payroll System</h2>
+            <p>Login to your account</p>
+        </div>
+
+        <div id="loginError" class="alert alert-danger d-none">Invalid username or password!</div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <input type="text" id="username" class="form-control" placeholder="Username" required>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" class="form-control" placeholder="Password" required>
+            </div>
+            <button type="submit" class="btn btn-login">Login</button>
+        </form>
+
+        <div class="text-center mt-4">
+            <small class="text-muted">Default: admin / admin123</small>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== DASHBOARD PAGE ===================== -->
+<div id="dashboardPage">
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+
+            <!-- Brand -->
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <div class="brand-icon me-2">
+                    <i class="fas fa-calculator fa-lg"></i>
+                </div>
+                <div>
+                    <span class="fw-bold">Payroll System</span>
+                    <small class="d-block text-white-50" style="font-size:10px;">v2.0 Enterprise</small>
+                </div>
+            </a>
+
+            <!-- Mobile toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Nav items -->
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                    <!-- Dashboard -->
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+
+                    <!-- Employees -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="employeesDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-users"></i>
+                            <span>Employees</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-list"></i> View Employees</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user-plus"></i> Add Employee</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-chart-bar"></i> Employee Reports</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-building"></i> Departments</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-archive"></i> Archived Employees</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Attendance -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="attendanceDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-clock"></i>
+                            <span>Attendance</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-sign-in-alt"></i> Time In</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt"></i> Time Out</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-calendar-check"></i> View Attendance</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-chart-line"></i> Attendance Summary</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-hourglass-half"></i> Request Overtime
+                                    <span class="badge bg-warning text-dark ms-2">3</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-clock"></i> Pending Approvals
+                                    <span class="badge bg-danger ms-2">3</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Leave -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="leaveDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Leave</span>
+                            <span class="badge bg-danger ms-1">5</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-pen"></i> Apply Leave</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-list"></i> My Leaves</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-wallet"></i> Leave Balance</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-clock"></i> Pending Approvals
+                                    <span class="badge bg-danger ms-2">5</span>
+                                </a>
+                            </li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-users"></i> All Leave Requests</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-tags"></i> Leave Types</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-gift"></i> Holidays</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Payroll -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="payrollDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            <span>Payroll</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-plus-circle"></i> Generate Payroll</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-list"></i> View Payroll</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-gift"></i> 13th Month Pay</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-trophy"></i> Bonuses</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-minus-circle"></i> Deductions</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-table"></i> Tax Table</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-shield-alt"></i> Contributions</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Finance -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="financeDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-hand-holding-usd"></i>
+                            <span>Finance</span>
+                            <span class="badge bg-danger ms-1">2</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-hand-holding-usd"></i> Apply Cash Advance</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-history"></i> My Loan History</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-clock"></i> Pending Loans
+                                    <span class="badge bg-danger ms-2">2</span>
+                                </a>
+                            </li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-list"></i> All Loans</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-chart-bar"></i> Loan Reports</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Reports -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>Reports</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-calendar"></i> Monthly Report</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-calendar-alt"></i> Yearly Report</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-building"></i> Department Report</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-users"></i> Employee Report</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-history"></i> Audit Trail</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-file-alt"></i> System Logs</a></li>
+                        </ul>
+                    </li>
+
+                </ul>
+
+                <!-- Right side -->
+                <ul class="navbar-nav ms-auto">
+
+                    <!-- Notifications -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" href="#" id="notificationsDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger rounded-pill">10</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                            <li><h6 class="dropdown-header">Notifications</h6></li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-calendar-alt me-2"></i> 5 pending leave request(s)
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-hand-holding-usd me-2"></i> 2 pending loan application(s)
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-clock me-2"></i> 3 overtime request(s)
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-cog me-2"></i> All Notifications
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- User -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar me-2">
+                                <i class="fas fa-user-circle fa-lg"></i>
+                            </div>
+                            <div class="d-none d-lg-block">
+                                <span class="fw-bold">Juan Dela Cruz</span>
+                                <small class="d-block text-white-50" style="font-size:10px;">Admin</small>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-id-card"></i> My Profile</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-key"></i> Change Password</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="#" id="logoutBtn">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== DASHBOARD CONTENT ===== -->
+    <div class="container-fluid mt-4">
+
+        <!-- Welcome -->
+        <div class="row">
+            <div class="col-md-12">
+                <h2>Welcome, Juan Dela Cruz!</h2>
+                <p class="text-muted">Role: Admin</p>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mt-4">
+            <div class="col-md-3 mb-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Total Employees</h6>
+                                <h2>48</h2>
+                            </div>
+                            <i class="fas fa-users fa-3x"></i>
+                        </div>
+                        <a href="#" class="text-white">View Details →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Pending Leaves</h6>
+                                <h2>5</h2>
+                            </div>
+                            <i class="fas fa-calendar-alt fa-3x"></i>
+                        </div>
+                        <a href="#" class="text-white">View Details →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Overtime Requests</h6>
+                                <h2>3</h2>
+                            </div>
+                            <i class="fas fa-clock fa-3x"></i>
+                        </div>
+                        <a href="#" class="text-white">View Details →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Cash Advance</h6>
+                                <h2>2</h2>
+                            </div>
+                            <i class="fas fa-money-bill fa-3x"></i>
+                        </div>
+                        <a href="#" class="text-white">View Details →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions + Recent Activities -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5>Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <a href="#" class="btn btn-outline-primary btn-block w-100">
+                                    <i class="fas fa-user-plus"></i> Add Employee
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <a href="#" class="btn btn-outline-success btn-block w-100">
+                                    <i class="fas fa-clock"></i> Time In
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <a href="#" class="btn btn-outline-warning btn-block w-100">
+                                    <i class="fas fa-calculator"></i> Generate Payroll
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <a href="#" class="btn btn-outline-info btn-block w-100">
+                                    <i class="fas fa-calendar-plus"></i> Apply Leave
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5>Recent Activities</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <small>
+                                    <strong>admin</strong> Login on users<br>
+                                    <span class="text-muted">Mar 26, 2026 09:00 AM</span>
+                                </small>
+                            </div>
+                            <div class="list-group-item">
+                                <small>
+                                    <strong>jdelacruz</strong> Update on employees<br>
+                                    <span class="text-muted">Mar 26, 2026 08:45 AM</span>
+                                </small>
+                            </div>
+                            <div class="list-group-item">
+                                <small>
+                                    <strong>mreyes</strong> Insert on leaves<br>
+                                    <span class="text-muted">Mar 26, 2026 08:30 AM</span>
+                                </small>
+                            </div>
+                            <div class="list-group-item">
+                                <small>
+                                    <strong>admin</strong> Generate on payroll<br>
+                                    <span class="text-muted">Mar 25, 2026 05:00 PM</span>
+                                </small>
+                            </div>
+                            <div class="list-group-item">
+                                <small>
+                                    <strong>hsantos</strong> Insert on cash_advance<br>
+                                    <span class="text-muted">Mar 25, 2026 04:15 PM</span>
+                                </small>
+                            </div>
+                            <div class="list-group-item">
+                                <small>
+                                    <strong>admin</strong> Approve on overtime_requests<br>
+                                    <span class="text-muted">Mar 25, 2026 03:50 PM</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Performance Chart -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5>Department Performance - March 2026</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="deptChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /container-fluid -->
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="container text-center">
+            <p>&copy; 2026 Payroll System. All rights reserved.</p>
+        </div>
+    </footer>
+
+</div><!-- /dashboardPage -->
+
+<!-- ===================== SCRIPTS ===================== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    /* ------ Login handler ------ */
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var u = document.getElementById('username').value.trim();
+        var p = document.getElementById('password').value.trim();
+
+        if ((u === 'admin' && p === 'admin123') || u !== '' && p !== '') {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboardPage').style.display = 'block';
+            initChart();
+        } else {
+            document.getElementById('loginError').classList.remove('d-none');
+        }
+    });
+
+    /* ------ Logout handler ------ */
+    document.getElementById('logoutBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        document.getElementById('dashboardPage').style.display = 'none';
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('loginForm').reset();
+        document.getElementById('loginError').classList.add('d-none');
+    });
+
+    /* ------ Hover dropdowns on desktop ------ */
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.innerWidth > 992) {
+            var dropdowns = document.querySelectorAll('.navbar-nav .dropdown');
+            dropdowns.forEach(function(dropdown) {
+                dropdown.addEventListener('mouseenter', function() {
+                    this.querySelector('.dropdown-toggle').click();
+                });
+                dropdown.addEventListener('mouseleave', function() {
+                    var open = this.querySelector('.dropdown-menu.show');
+                    if (open) this.querySelector('.dropdown-toggle').click();
+                });
+            });
+        }
+    });
+
+    /* ------ Department Performance Chart ------ */
+    var chartInstance = null;
+    function initChart() {
+        if (chartInstance) return; // prevent duplicate
+        var ctx = document.getElementById('deptChart').getContext('2d');
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['IT', 'HR', 'Finance', 'Marketing', 'Operations'],
+                datasets: [{
+                    label: 'Target Efficiency (%)',
+                    data: [95, 90, 92, 88, 85],
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }, {
+                    label: 'Actual Efficiency (%)',
+                    data: [92, 88, 90, 85, 82],
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
